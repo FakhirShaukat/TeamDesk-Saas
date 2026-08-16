@@ -2,7 +2,8 @@ import {
     signupUser,
     loginUser,
     forgotPassword,
-    resetPassword
+    resetPassword,
+    googleLogin as googleLoginService
 } from "../services/authService.js";
 
 import {
@@ -11,6 +12,10 @@ import {
     forgotPasswordSchema,
     resetPasswordSchema
 } from "../validators/authValidator.js";
+
+import { OAuth2Client } from "google-auth-library";
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export const signup = async(req,res)=>{
 
@@ -188,5 +193,70 @@ export const getMe = async(req,res)=>{
             email:req.user.email
         }
     });
+
+};
+
+export const googleLogin = async(req, res) => {
+
+    try {
+
+        const { token } = req.body;
+
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: "Google token is required"
+            });
+        }
+
+        try {
+            // Verify the Google ID token
+            const ticket = await googleClient.verifyIdToken({
+                idToken: token,
+                audience: process.env.GOOGLE_CLIENT_ID
+            });
+
+            const payload = ticket.getPayload();
+            const { name, email, sub: googleId, picture } = payload;
+
+            // Call the service to create or get user
+            const result = await googleLoginService({
+                email,
+                name: name || email.split('@')[0],
+                googleId
+            });
+
+            res.cookie(
+                "token",
+                result.token,
+                {
+                    httpOnly: true,
+                    secure: false,
+                    sameSite: "lax",
+                    maxAge: 7 * 24 * 60 * 60 * 1000
+                }
+            );
+
+            res.status(200).json({
+                success: true,
+                message: "Google login successful",
+                data: {
+                    user: result.user
+                }
+            });
+
+        } catch (verifyError) {
+            // If verification fails, return error
+            throw new Error(`Token verification failed: ${verifyError.message}`);
+        }
+
+    } catch (error) {
+
+        res.status(401).json({
+            success: false,
+            message: error.message || "Google login failed"
+        });
+
+    }
 
 };

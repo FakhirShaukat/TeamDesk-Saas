@@ -156,3 +156,40 @@ export const resetPassword = async ({
     await user.save();
 
 };
+
+export const googleLogin = async ({ email, name, googleId }) => {
+    
+    try {
+        // Check if user exists by email or googleId
+        let user = await User.findOne({
+            $or: [{ email }, { googleId }]
+        });
+
+        if (!user) {
+            // Create new user if doesn't exist
+            user = await User.create({
+                name,
+                email,
+                googleId,
+                password: await bcrypt.hash(Math.random().toString(36), 12) // Random password for OAuth users
+            });
+        } else if (!user.googleId) {
+            // Update user with googleId if signing in with Google for first time
+            user.googleId = googleId;
+            await user.save();
+        }
+
+        const token = generateToken(user._id);
+
+        return {
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            },
+            token
+        };
+    } catch (error) {
+        throw error;
+    }
+};

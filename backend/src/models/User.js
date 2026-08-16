@@ -27,6 +27,14 @@ const userSchema = new mongoose.Schema(
             type: String,
             default: null,
         },
+
+        googleId: {
+            type: String,
+            default: null,
+            unique: true,
+            sparse: true,
+        },
+
         passwordResetToken: {
             type: String,
             default: null

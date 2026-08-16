@@ -16,7 +16,7 @@ const ProfileCard = () => {
 
             </div>
 
-            <Link to='/login'>
+            <Link to='/'>
                 <div className='profile-actions mt-4 flex justify-center items-center gap-2 bg-red-500 text-white p-2 text-center rounded-md hover:bg-red-600'>
                     <img src={assets.logout} className='invert w-5 h-5' alt="" />
                     <button className=''>Logout</button>
