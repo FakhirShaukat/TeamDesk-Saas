@@ -1,17 +1,31 @@
+
 import dotenv from "dotenv";
 dotenv.config();
 
 import app from "./app.js";
 import connectDB from "./config/database.js";
 
-const PORT = process.env.PORT || 5000;
+let connectionPromise;
 
-const startServer = async () => {
-    await connectDB();
+const start = async (req, res) => {
+  try {
+    if (!connectionPromise) {
+      connectionPromise = connectDB().catch((error) => {
+        connectionPromise = null;
+        throw error;
+      });
+    }
 
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
+    await connectionPromise;
+    return app(req, res);
+  } catch (error) {
+    console.error("Backend error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Database connection failed",
     });
+  }
 };
 
-startServer();
+export default start;
