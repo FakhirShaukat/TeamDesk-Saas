@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import Invitation from "../models/Invitation.js";
 import Membership from "../models/Membership.js"
+import { createActivity } from "./activityService.js";
 
 
 export const createInvitation = async ({
@@ -45,7 +46,7 @@ export const acceptInvitation = async ({
 }) => {
 
 
-    const invitation = awaitation.InvitfindOne({
+    const invitation = await Invitation.findOne({
         token
     });
 
@@ -129,7 +130,7 @@ export const acceptInvitation = async ({
 
         organizationId: invitation.organization,
 
-        userId: user._id,
+        userId,
 
         action: "joined",
 

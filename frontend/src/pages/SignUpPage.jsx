@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { useAuth } from '../context/AuthContext'
@@ -79,9 +79,9 @@ const SignUpPage = () => {
         <div className='form-details w-full'>
             <LogoBar />
             <div className='login-form flex justify-center pt-2'>
-                <div className='form w-96 h-auto p-4'>
+                <div className='form w-96 h-auto p-4 border rounded-md'>
                     <div>
-                        <h1 className='text-5xl'>Sign Up</h1>
+                        <h1 className='text-4xl'>Sign Up</h1>
                         <p className='text-sm pt-4 text-gray-400'>Create new account </p>
                         <div className='google-btn mt-4 flex justify-center'>
                             <GoogleLogin

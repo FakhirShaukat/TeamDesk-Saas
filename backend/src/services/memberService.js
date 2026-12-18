@@ -1,4 +1,5 @@
 import Membership from "../models/Membership.js";
+import { createActivity } from "./activityService.js";
 
 
 export const getOrganizationMembers = async (organizationId) => {
@@ -20,7 +21,8 @@ export const getOrganizationMembers = async (organizationId) => {
 export const updateMemberRole = async ({
     organizationId,
     userId,
-    role
+    role,
+    actorId
 }) => {
 
     const membership = await Membership.findOne({
@@ -57,7 +59,7 @@ export const updateMemberRole = async ({
 
         organizationId,
 
-        userId: performedBy,
+        userId: actorId,
 
         action: "updated",
 
@@ -77,7 +79,8 @@ export const updateMemberRole = async ({
 
 export const removeMember = async ({
     organizationId,
-    userId
+    userId,
+    actorId
 }) => {
 
 
@@ -111,7 +114,7 @@ export const removeMember = async ({
 
         organizationId,
 
-        userId: performedBy,
+        userId: actorId,
 
         action: "removed",
 

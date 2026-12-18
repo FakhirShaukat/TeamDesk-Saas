@@ -14,21 +14,24 @@ export const createTask = async ({
     dueDate
 }) => {
 
+    const task = await Task.create({
+        title,
+        description,
+        project: projectId,
+        organization: organizationId,
+        createdBy: userId,
+        assignedTo: assignedTo || null,
+        priority,
+        dueDate: dueDate || null
+    });
 
     await createActivity({
-
         organizationId,
-
         userId,
-
         action: "created",
-
         entityType: "task",
-
         entityId: task._id,
-
         description: `Created task "${task.title}"`
-
     });
 
     return task;
@@ -56,7 +59,8 @@ export const getProjectTasks = async (projectId) => {
 
 export const assignTask = async ({
     taskId,
-    userId,
+    assignedTo,
+    actorId,
     organizationId
 }) => {
 
@@ -76,7 +80,7 @@ export const assignTask = async ({
     const membership =
         await Membership.findOne({
 
-            user: userId,
+            user: assignedTo,
 
             organization: organizationId
 
@@ -92,7 +96,7 @@ export const assignTask = async ({
     }
 
 
-    task.assignedTo = userId;
+    task.assignedTo = assignedTo;
 
 
     await task.save();
@@ -100,7 +104,7 @@ export const assignTask = async ({
 
         organizationId: task.organization,
 
-        userId,
+        userId: actorId,
 
         action: "assigned",
 
@@ -119,7 +123,8 @@ export const assignTask = async ({
 
 export const updateTask = async ({
     taskId,
-    updates
+    updates,
+    userId
 }) => {
 
 
@@ -165,7 +170,7 @@ export const updateTask = async ({
 
 };
 
-export const deleteTask = async (taskId) => {
+export const deleteTask = async (taskId, userId) => {
 
 
     const task = await Task.findById(

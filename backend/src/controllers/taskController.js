@@ -138,10 +138,11 @@ export const assignTaskController = async(
             taskId:
             req.params.taskId,
 
-
-            userId:
+            assignedTo:
             validatedData.assignedTo,
 
+            actorId:
+            req.user._id,
 
             organizationId:
             req.task.organization
@@ -197,6 +198,8 @@ export const updateTaskController = async(
                 taskId:
                 req.params.taskId,
 
+                userId:
+                req.user._id,
 
                 updates:
                 validatedData
@@ -244,7 +247,8 @@ export const deleteTaskController = async(
 
 
         await deleteTask(
-            req.params.taskId
+            req.params.taskId,
+            req.user._id
         );
 
 

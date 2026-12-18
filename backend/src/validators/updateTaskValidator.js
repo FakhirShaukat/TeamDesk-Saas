@@ -14,7 +14,7 @@ export const updateTaskSchema = z.object({
 
     status: z.enum([
         "todo",
-        "in_progress",
+        "in-progress",
         "completed"
     ])
     .optional(),

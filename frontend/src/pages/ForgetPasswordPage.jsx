@@ -35,7 +35,7 @@ const ForgetPasswordPage = () => {
       <div className='login-form flex justify-center pt-2'>
         <div className='form w-96 h-auto p-4'>
           <div>
-            <h1 className='text-5xl leading-tight'>Forgot your password?</h1>
+            <h1 className='text-4xl leading-tight'>Forgot your password?</h1>
             <p className='text-center text-gray-400 pt-6 text-sm'>A link will be sent to your email to help you reset your password</p>
           </div>
 

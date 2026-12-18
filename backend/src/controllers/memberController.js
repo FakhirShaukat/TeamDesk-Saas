@@ -49,6 +49,9 @@ export const updateRole = async(req,res)=>{
                 userId:
                     req.params.userId,
 
+                actorId:
+                    req.user._id,
+
                 role:
                     validatedData.role
 
@@ -93,7 +96,10 @@ export const removeMember = async(req,res)=>{
                 req.params.orgId,
 
             userId:
-                req.params.userId
+                req.params.userId,
+
+            actorId:
+                req.user._id
 
         });
 

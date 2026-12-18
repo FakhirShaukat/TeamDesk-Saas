@@ -1,6 +1,5 @@
 import { createInvitation } from "../services/invitationService.js";
 import { acceptInvitation } from "../services/invitationService.js";
-import User from "../models/User.js";
 
 
 export const inviteMember = async(req,res)=>{
@@ -36,10 +35,8 @@ export const inviteMember = async(req,res)=>{
             "Invitation created successfully",
 
             data:{
-
                 inviteLink:
-                `http://localhost:5173/invite/${invitation.token}`
-
+                `${process.env.CLIENT_URL || "http://localhost:5173"}/invite/${invitation.token}`
             }
 
         });
