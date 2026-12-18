@@ -1,7 +1,8 @@
 import express from "express";
 
 import {
-    createTaskController, getTasksController, assignTaskController, updateTaskController, deleteTaskController
+    createTaskController, getTasksController, assignTaskController, updateTaskController, deleteTaskController,
+    getAssignedTasksController, updateAssignedTaskStatusController
 } from "../controllers/taskController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -13,6 +14,8 @@ import {
 import {
     checkTaskPermission
 } from "../middleware/taskMiddleware.js"
+import { checkOrgMembership } from "../middleware/orgMiddleware.js";
+import { authorizeRoles } from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
@@ -40,13 +43,19 @@ router.get(
 
     checkProjectPermission(
         "owner",
-        "admin",
-        "member"
+        "admin"
     ),
 
     getTasksController
 
 )
+
+router.get(
+    "/orgs/:orgId/tasks/assigned",
+    protect,
+    checkOrgMembership,
+    getAssignedTasksController
+);
 
 router.patch(
 
@@ -54,10 +63,17 @@ router.patch(
 
     protect,
 
-    checkTaskPermission(),
+    checkTaskPermission("owner", "admin"),
 
     assignTaskController
 
+);
+
+router.patch(
+    "/tasks/:taskId/status",
+    protect,
+    checkTaskPermission(),
+    updateAssignedTaskStatusController
 );
 
 router.patch(

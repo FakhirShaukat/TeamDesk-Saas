@@ -30,8 +30,7 @@ router.get(
     checkOrgMembership,
     authorizeRoles(
         "owner",
-        "admin",
-        "member"
+        "admin"
     ),
     getProjectsController
 );

@@ -1,4 +1,5 @@
 import Task from "../models/Task.js";
+import Membership from "../models/Membership.js";
 
 
 export const checkTaskPermission = (...allowedRoles)=>{
@@ -25,6 +26,26 @@ export const checkTaskPermission = (...allowedRoles)=>{
 
             req.task = task;
 
+            const membership = await Membership.findOne({
+                user: req.user._id,
+                organization: task.organization
+            });
+
+            if (!membership) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not a member of this organization"
+                });
+            }
+
+            if (allowedRoles.length && !allowedRoles.includes(membership.role)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You do not have permission for this action"
+                });
+            }
+
+            req.membership = membership;
 
             next();
 

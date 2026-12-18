@@ -1,7 +1,16 @@
-import { createTask, getProjectTasks, assignTask, updateTask, deleteTask } from "../services/taskService.js";
+import {
+    createTask,
+    getProjectTasks,
+    getAssignedTasks,
+    updateAssignedTaskStatus,
+    assignTask,
+    updateTask,
+    deleteTask
+} from "../services/taskService.js";
 import { createTaskSchema } from "../validators/taskValidator.js";
 import { assignTaskSchema } from "../validators/taskAssignValidator.js";
 import { updateTaskSchema } from "../validators/updateTaskValidator.js";
+import { updateAssignedTaskStatusSchema } from "../validators/updateAssignedTaskStatusValidator.js";
 
 
 export const createTaskController = async (
@@ -116,6 +125,55 @@ export const getTasksController = async (
 
     }
 
+};
+
+export const getAssignedTasksController = async (req, res) => {
+    try {
+        const tasks = await getAssignedTasks({
+            organizationId: req.params.orgId,
+            userId: req.user._id
+        });
+
+        res.status(200).json({
+            success: true,
+            data: tasks
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+export const updateAssignedTaskStatusController = async (req, res) => {
+    try {
+        const { status } = updateAssignedTaskStatusSchema.parse(req.body);
+        const task = await updateAssignedTaskStatus({
+            taskId: req.params.taskId,
+            organizationId: req.task.organization,
+            userId: req.user._id,
+            status
+        });
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Assigned task not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Task status updated successfully",
+            data: task
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
 };
 
 export const assignTaskController = async(

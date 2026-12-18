@@ -57,6 +57,47 @@ export const getProjectTasks = async (projectId) => {
 
 };
 
+export const getAssignedTasks = async ({ organizationId, userId }) => {
+    return Task.find({
+        organization: organizationId,
+        assignedTo: userId
+    })
+        .select("title description status priority dueDate project createdAt updatedAt")
+        .populate({
+            path: "project",
+            select: "name"
+        })
+        .sort({ dueDate: 1, createdAt: -1 });
+};
+
+export const updateAssignedTaskStatus = async ({
+    taskId,
+    organizationId,
+    userId,
+    status
+}) => {
+    const task = await Task.findOne({
+        _id: taskId,
+        organization: organizationId,
+        assignedTo: userId
+    });
+
+    if (!task) return null;
+
+    task.status = status;
+    await task.save();
+    await createActivity({
+        organizationId,
+        userId,
+        action: "updated",
+        entityType: "task",
+        entityId: task._id,
+        description: `Updated status of task "${task.title}"`
+    });
+
+    return task;
+};
+
 export const assignTask = async ({
     taskId,
     assignedTo,
