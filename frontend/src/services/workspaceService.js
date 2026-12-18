@@ -12,6 +12,8 @@ const workspaceService = {
   deleteProject: async (projectId) => dataFrom(await apiClient.delete(`/projects/${projectId}`)),
 
   getTasks: async (projectId) => dataFrom(await apiClient.get(`/projects/${projectId}/tasks`)),
+  getAssignedTasks: async (orgId) => dataFrom(await apiClient.get(`/orgs/${orgId}/tasks/assigned`)),
+  updateAssignedTaskStatus: async (taskId, status) => dataFrom(await apiClient.patch(`/tasks/${taskId}/status`, { status })),
   createTask: async (projectId, task) => dataFrom(await apiClient.post(`/projects/${projectId}/tasks`, task)),
   updateTask: async (taskId, updates) => dataFrom(await apiClient.patch(`/tasks/${taskId}`, updates)),
   assignTask: async (taskId, assignedTo) => dataFrom(await apiClient.patch(`/tasks/${taskId}/assign`, { assignedTo })),

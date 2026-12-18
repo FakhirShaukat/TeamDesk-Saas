@@ -4,7 +4,16 @@ import Searchbar from './SearchBar'
 import { useWorkspace } from '../hooks/useWorkspace'
 
 const WorkspaceLayout = () => {
-  const { error, refreshOrganizations } = useWorkspace()
+  const { error, refreshOrganizations, activeMembership } = useWorkspace()
+  const mobileLinks = activeMembership?.role === 'member'
+    ? [['My Tasks', '/tasks']]
+    : [
+        ['Dashboard', '/dashboard'],
+        ['Projects', '/projects'],
+        ['Tasks', '/tasks'],
+        ['Members', '/members'],
+        ['Activity', '/activity'],
+      ]
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -12,13 +21,7 @@ const WorkspaceLayout = () => {
       <main className="min-w-0 flex-1">
         <Searchbar />
         <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden">
-          {[
-            ['Dashboard', '/dashboard'],
-            ['Projects', '/projects'],
-            ['Tasks', '/tasks'],
-            ['Members', '/members'],
-            ['Activity', '/activity'],
-          ].map(([label, to]) => (
+          {mobileLinks.map(([label, to]) => (
             <NavLink key={to} to={to} className={({ isActive }) => `whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium ${isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600'}`}>
               {label}
             </NavLink>

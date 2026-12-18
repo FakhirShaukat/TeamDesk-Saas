@@ -56,7 +56,7 @@ const Searchbar = () => {
             <button
               type="button"
               onClick={logout}
-              className="mt-3.5 flex w-full items-center gap-2 rounded-md border border-red-200 bg-red-50/60 px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50"
+              className="mt-3.5 flex w-full items-center gap-2 rounded-md border border-red-200 bg-red-50/60 px-3 py-2 text-left text-xs font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50"
             >
               <FiLogOut className="h-4 w-4 shrink-0" />
               <span>Sign out</span>

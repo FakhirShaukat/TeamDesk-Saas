@@ -4,8 +4,9 @@ import { assets } from '../assets/assets'
 import { FiMessageSquare } from 'react-icons/fi'
 
 const Sidebar = () => {
-  const { activeOrganization } = useWorkspace()
-  const links = [
+  const { activeMembership } = useWorkspace()
+  const isMember = activeMembership?.role === 'member'
+  const allLinks = [
     {
       to: '/dashboard',
       label: 'Overview',
@@ -60,6 +61,9 @@ const Sidebar = () => {
       ),
     },
   ]
+  const links = isMember
+    ? allLinks.filter(({ to }) => to === '/tasks').map((link) => ({ ...link, label: 'My Tasks' }))
+    : allLinks
 
   return (
     <aside className="hidden w-64 shrink-0 border-r border-[#E2E6EE] bg-white p-5 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:overflow-y-auto">
@@ -99,9 +103,9 @@ const Sidebar = () => {
           <FiMessageSquare className="h-3.5 w-3.5 shrink-0 text-[#7186A8] transition-colors group-hover:text-[#1122C6]" />
           <span>Help Us Improve</span>
         </Link>
-        <Link
+        {!isMember && <Link
           to="/organizations/new"
-          className="flex items-center justify-center gap-2 rounded-md border border-blue-500 bg-blue-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:border-blue-600 hover:bg-blue-600"
+          className="flex items-center gap-2 rounded-md border border-blue-500 bg-blue-500 px-3 py-2 text-xs font-medium text-white transition-colors hover:border-blue-600 hover:bg-blue-600"
         >
           <svg
             className="h-4 w-4 text-white"
@@ -115,7 +119,7 @@ const Sidebar = () => {
             <path d="M12 5v14M5 12h14" />
           </svg>
           Create organization
-        </Link>
+        </Link>}
       </div>
     </aside>
   )

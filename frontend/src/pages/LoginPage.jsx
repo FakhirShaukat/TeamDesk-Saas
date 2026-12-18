@@ -50,7 +50,7 @@ const LoginPage = () => {
         <div className='form-details w-full'>
             <LogoBar />
             <div className='login-form flex justify-center pt-2'>
-                <div className='form w-96 h-auto p-4 border rounded-md'>
+                <div className='form w-96 h-auto p-4 '>
                     <div>
                         <h1 className='text-4xl'>Login</h1>
                         <p className='text-sm pt-4 text-gray-400'>Hi, Welcome back </p>

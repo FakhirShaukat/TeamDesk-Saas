@@ -8,12 +8,13 @@ import Dashboard from './pages/Dashboard'
 import ForgetPasswordPage from './pages/ForgetPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import Projects from './pages/Projects'
-import Tasks from './pages/Tasks'
 import Members from './pages/Members'
 import Activity from './pages/Activity'
 import AddOrganization from './pages/AddOrganization'
 import AcceptInvitationPage from './pages/AcceptInvitationPage'
 import ProtectedRoute from './components/ProtectedRoute'
+import ManagerRoute from './components/ManagerRoute'
+import TaskAccess from './components/TaskAccess'
 import WorkspaceLayout from './components/WorkspaceLayout'
 import './App.css'
 
@@ -30,12 +31,12 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<WorkspaceLayout />}>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/tasks" element={<Tasks />} />
-                <Route path="/members" element={<Members />} />
-                <Route path="/activity" element={<Activity />} />
-                <Route path="/organizations/new" element={<AddOrganization />} />
+                <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
+                <Route path="/projects" element={<ManagerRoute><Projects /></ManagerRoute>} />
+                <Route path="/tasks" element={<TaskAccess />} />
+                <Route path="/members" element={<ManagerRoute><Members /></ManagerRoute>} />
+                <Route path="/activity" element={<ManagerRoute><Activity /></ManagerRoute>} />
+                <Route path="/organizations/new" element={<ManagerRoute><AddOrganization /></ManagerRoute>} />
                 <Route path="/invite/:token" element={<AcceptInvitationPage />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Route>

@@ -9,3 +9,5 @@ The React/Vite frontend connects to the TeamDesk API. By default, API requests g
 3. Start the frontend from `frontend` with `npm run dev`.
 
 The frontend includes sign-in and password recovery, organization setup and switching, projects, tasks, member invitations and roles, and organization activity. Organization and project permissions are enforced by the API.
+
+Members see only tasks assigned to their account and can update those task statuses. Organization owners and admins retain project, team, and task management access.
