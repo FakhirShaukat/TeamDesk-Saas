@@ -1,3 +1,4 @@
+
 import {
     signupUser,
     loginUser,
@@ -17,189 +18,148 @@ import { OAuth2Client } from "google-auth-library";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-export const signup = async(req,res)=>{
+// Cookie configuration
+const isProduction = process.env.NODE_ENV === "production";
 
-    try{
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/"
+};
 
+// Reusable cookie setter
+const setAuthCookie = (res, token) => {
+    res.cookie("token", token, cookieOptions);
+};
+
+// Signup
+export const signup = async (req, res) => {
+    try {
         const validatedData = signupSchema.parse(req.body);
 
         const result = await signupUser(validatedData);
 
+        setAuthCookie(res, result.token);
 
-        res.cookie(
-            "token",
-            result.token,
-            {
-                httpOnly:true,
-                secure:false,
-                sameSite:"lax",
-                maxAge:7 * 24 * 60 * 60 * 1000
-            }
-        );
-
-
-        res.status(201).json({
-            success:true,
-            message:"User created successfully",
-            data:{
-                user:result.user
+        return res.status(201).json({
+            success: true,
+            message: "User created successfully",
+            data: {
+                user: result.user
             }
         });
 
-
-    }catch(error){
-
-        res.status(400).json({
-            success:false,
-            message:error.message
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            message: error.message
         });
-
     }
-
 };
 
-export const login = async(req,res)=>{
-
-    try{
-
+// Login
+export const login = async (req, res) => {
+    try {
         const validatedData = loginSchema.parse(req.body);
 
+        const result = await loginUser(validatedData);
 
-        const result = await loginUser(
-            validatedData
-        );
+        setAuthCookie(res, result.token);
 
-
-        res.cookie(
-            "token",
-            result.token,
-            {
-                httpOnly:true,
-                secure:false,
-                sameSite:"lax",
-                maxAge:7 * 24 * 60 * 60 * 1000
-            }
-        );
-
-
-        res.status(200).json({
-            success:true,
-            message:"Login successful",
-            data:{
-                user:result.user
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            data: {
+                user: result.user
             }
         });
 
-
-    }catch(error){
-
-        res.status(401).json({
-            success:false,
-            message:error.message
+    } catch (error) {
+        return res.status(401).json({
+            success: false,
+            message: error.message
         });
-
     }
-
 };
 
+// Forgot Password
 export const forgotPasswordController = async (req, res) => {
-
     try {
-
         const validatedData =
             forgotPasswordSchema.parse(req.body);
 
         await forgotPassword(validatedData);
 
-        res.status(200).json({
-
+        return res.status(200).json({
             success: true,
-
             message:
                 "If an account with that email exists, a password reset link has been sent."
-
         });
 
     } catch (error) {
-
-        res.status(400).json({
-
+        return res.status(400).json({
             success: false,
-
             message: error.message
-
         });
-
     }
-
 };
 
+// Reset Password
 export const resetPasswordController = async (req, res) => {
-
     try {
-
         const validatedData =
             resetPasswordSchema.parse(req.body);
 
         await resetPassword({
-
             token: req.params.token,
-
             password: validatedData.password
-
         });
 
-        res.status(200).json({
-
+        return res.status(200).json({
             success: true,
-
-            message:
-                "Password reset successfully"
-
+            message: "Password reset successfully"
         });
 
     } catch (error) {
-
-        res.status(400).json({
-
+        return res.status(400).json({
             success: false,
-
             message: error.message
-
         });
-
     }
-
 };
 
-export const logout = async(req,res)=>{
-
-    res.clearCookie("token");
-
-    res.status(200).json({
-        success:true,
-        message:"Logged out successfully"
+// Logout
+export const logout = async (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        path: "/"
     });
 
+    return res.status(200).json({
+        success: true,
+        message: "Logged out successfully"
+    });
 };
 
-export const getMe = async(req,res)=>{
-
-    res.status(200).json({
-        success:true,
-        data:{
-            id:req.user._id,
-            name:req.user.name,
-            email:req.user.email
+// Get Current User
+export const getMe = async (req, res) => {
+    return res.status(200).json({
+        success: true,
+        data: {
+            id: req.user._id,
+            name: req.user.name,
+            email: req.user.email
         }
     });
-
 };
 
-export const googleLogin = async(req, res) => {
-
+// Google Login
+export const googleLogin = async (req, res) => {
     try {
-
         const { token } = req.body;
 
         if (!token) {
@@ -209,54 +169,46 @@ export const googleLogin = async(req, res) => {
             });
         }
 
-        try {
-            // Verify the Google ID token
-            const ticket = await googleClient.verifyIdToken({
-                idToken: token,
-                audience: process.env.GOOGLE_CLIENT_ID
+        const ticket = await googleClient.verifyIdToken({
+            idToken: token,
+            audience: process.env.GOOGLE_CLIENT_ID
+        });
+
+        const payload = ticket.getPayload();
+
+        if (!payload || !payload.email || !payload.email_verified) {
+            return res.status(401).json({
+                success: false,
+                message: "Google account email is not verified"
             });
-
-            const payload = ticket.getPayload();
-            const { name, email, sub: googleId, picture } = payload;
-
-            // Call the service to create or get user
-            const result = await googleLoginService({
-                email,
-                name: name || email.split('@')[0],
-                googleId
-            });
-
-            res.cookie(
-                "token",
-                result.token,
-                {
-                    httpOnly: true,
-                    secure: false,
-                    sameSite: "lax",
-                    maxAge: 7 * 24 * 60 * 60 * 1000
-                }
-            );
-
-            res.status(200).json({
-                success: true,
-                message: "Google login successful",
-                data: {
-                    user: result.user
-                }
-            });
-
-        } catch (verifyError) {
-            // If verification fails, return error
-            throw new Error(`Token verification failed: ${verifyError.message}`);
         }
 
-    } catch (error) {
+        const {
+            name,
+            email,
+            sub: googleId
+        } = payload;
 
-        res.status(401).json({
+        const result = await googleLoginService({
+            email,
+            name: name || email.split("@")[0],
+            googleId
+        });
+
+        setAuthCookie(res, result.token);
+
+        return res.status(200).json({
+            success: true,
+            message: "Google login successful",
+            data: {
+                user: result.user
+            }
+        });
+
+    } catch (error) {
+        return res.status(401).json({
             success: false,
             message: error.message || "Google login failed"
         });
-
     }
-
 };
