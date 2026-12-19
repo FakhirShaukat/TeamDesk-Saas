@@ -9,6 +9,11 @@ const invitationSchema = new mongoose.Schema(
         required:true
     },
 
+    invitedBy:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User"
+    },
+
     email:{
         type:String,
         required:true,

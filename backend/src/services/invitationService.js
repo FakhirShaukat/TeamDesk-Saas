@@ -6,6 +6,7 @@ import { createActivity } from "./activityService.js";
 
 export const createInvitation = async ({
     organizationId,
+    invitedBy,
     email,
     role
 }) => {
@@ -19,6 +20,8 @@ export const createInvitation = async ({
     const invitation = await Invitation.create({
 
         organization: organizationId,
+
+        invitedBy,
 
         email,
 
@@ -78,7 +81,7 @@ export const acceptInvitation = async ({
     }
 
 
-    if (invitation.email !== userEmail) {
+    if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
 
         throw new Error(
             "This invitation is not for your account"
@@ -114,6 +117,9 @@ export const acceptInvitation = async ({
 
             organization:
                 invitation.organization,
+
+            invitedBy:
+                invitation.invitedBy || null,
 
             role:
                 invitation.role

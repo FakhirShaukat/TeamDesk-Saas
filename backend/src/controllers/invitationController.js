@@ -9,6 +9,7 @@ export const inviteMember = async (req, res) => {
 
         const invitation = await createInvitation({
             organizationId: req.params.orgId,
+            invitedBy: req.user._id,
             email,
             role,
         });

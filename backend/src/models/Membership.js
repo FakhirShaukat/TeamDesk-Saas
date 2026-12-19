@@ -17,6 +17,12 @@ const membershipSchema = new mongoose.Schema(
         required:true
     },
 
+    invitedBy:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"User",
+        default:null
+    },
+
 
     role:{
         type:String,

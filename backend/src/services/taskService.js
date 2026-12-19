@@ -58,16 +58,45 @@ export const getProjectTasks = async (projectId) => {
 };
 
 export const getAssignedTasks = async ({ organizationId, userId }) => {
-    return Task.find({
+    const membership = await Membership.findOne({
+        organization: organizationId,
+        user: userId
+    })
+        .populate({
+            path: "invitedBy",
+            select: "name email"
+        })
+        .populate({
+            path: "organization",
+            select: "name owner",
+            populate: {
+                path: "owner",
+                select: "name email"
+            }
+        });
+
+    if (!membership || membership.role !== "member") {
+        return {
+            invitedBy: null,
+            tasks: []
+        };
+    }
+
+    const tasks = await Task.find({
         organization: organizationId,
         assignedTo: userId
     })
-        .select("title description status priority dueDate project createdAt updatedAt")
+        .select("title description status dueDate project createdAt updatedAt")
         .populate({
             path: "project",
             select: "name"
         })
         .sort({ dueDate: 1, createdAt: -1 });
+
+    return {
+        invitedBy: membership.invitedBy || membership.organization?.owner || null,
+        tasks
+    };
 };
 
 export const updateAssignedTaskStatus = async ({
