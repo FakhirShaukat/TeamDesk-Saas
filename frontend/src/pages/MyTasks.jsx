@@ -12,6 +12,7 @@ const statusTabs = [
 const MyTasks = () => {
   const { activeOrganization, activeOrganizationId } = useWorkspace()
   const [tasks, setTasks] = useState([])
+  const [invitedBy, setInvitedBy] = useState(null)
   const [loadedOrganizationId, setLoadedOrganizationId] = useState('')
   const [failedOrganizationId, setFailedOrganizationId] = useState('')
   const [activeStatus, setActiveStatus] = useState('all')
@@ -25,7 +26,8 @@ const MyTasks = () => {
     workspaceService.getAssignedTasks(activeOrganizationId)
       .then((response) => {
         if (!active) return
-        setTasks(response.data || [])
+        setTasks(response.data?.tasks || [])
+        setInvitedBy(response.data?.invitedBy || null)
         setLoadedOrganizationId(activeOrganizationId)
         setFailedOrganizationId('')
         setError('')
@@ -74,6 +76,9 @@ const MyTasks = () => {
         <p className="text-xs font-medium text-[#7186A8]">{activeOrganization.name}</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#19191E] sm:text-[28px]">My Tasks</h1>
         <p className="mt-1 text-sm text-[#9096A6]">View your assigned work and update its status.</p>
+        <p className="mt-2 text-sm text-[#525B6D]">
+          Invited by <span className="font-medium text-[#19191E]">{invitedBy?.name || 'your organization owner'}</span>
+        </p>
       </div>
 
       {error && (
@@ -120,8 +125,7 @@ const MyTasks = () => {
                   <p className="mt-1 text-xs text-[#7186A8]">{task.project?.name || 'Project'}</p>
                   {task.description && <p className="mt-2 text-sm text-[#525B6D]">{task.description}</p>}
                   <div className="mt-2 flex flex-wrap gap-3 text-xs text-[#9096A6]">
-                    <span className="capitalize">{task.priority} priority</span>
-                    {task.dueDate && <span>Due {new Date(task.dueDate).toLocaleDateString()}</span>}
+                    <span>{task.dueDate ? `Deadline: ${new Date(task.dueDate).toLocaleDateString()}` : 'No deadline set'}</span>
                   </div>
                 </div>
                 <label className="flex shrink-0 items-center gap-2 text-xs font-medium text-[#7186A8]">

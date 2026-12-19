@@ -1,10 +1,40 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import Sidebar from './Sidebar'
 import Searchbar from './SearchBar'
 import { useWorkspace } from '../hooks/useWorkspace'
 
 const WorkspaceLayout = () => {
   const { error, refreshOrganizations, activeMembership } = useWorkspace()
+  const { logout } = useAuth()
+  const isMember = activeMembership?.role === 'member'
+
+  if (isMember) {
+    return (
+      <div className="min-h-screen bg-[#F8F9FB] text-[#19191E]">
+        <header className="flex h-[68px] items-center justify-between border-b border-[#E2E6EE] bg-white px-5 sm:px-8">
+          <span className="text-lg font-semibold tracking-tight">TeamDesk</span>
+          <button
+            type="button"
+            onClick={logout}
+            className="rounded-md border border-[#E2E6EE] px-3 py-2 text-xs font-medium text-[#525B6D] transition-colors hover:bg-[#F5F7FA]"
+          >
+            Sign out
+          </button>
+        </header>
+        <main className="mx-auto w-full max-w-4xl p-5 sm:p-8">
+          {error && (
+            <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <span>{error}</span>
+              <button type="button" onClick={refreshOrganizations} className="font-medium underline">Retry</button>
+            </div>
+          )}
+          <Outlet />
+        </main>
+      </div>
+    )
+  }
+
   const mobileLinks = activeMembership?.role === 'member'
     ? [['My Tasks', '/tasks']]
     : [

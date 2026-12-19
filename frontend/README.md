@@ -10,4 +10,4 @@ The React/Vite frontend connects to the TeamDesk API. By default, API requests g
 
 The frontend includes sign-in and password recovery, organization setup and switching, projects, tasks, member invitations and roles, and organization activity. Organization and project permissions are enforced by the API.
 
-Members see only tasks assigned to their account and can update those task statuses. Organization owners and admins retain project, team, and task management access.
+Members have a minimal task portal: it shows the project for each task assigned to them, the person who invited them, task descriptions and deadlines, and lets them update task status. Opening an invitation while signed out returns them to that invitation after login or signup. Organization owners and admins retain project, team, and task management access.

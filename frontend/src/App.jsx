@@ -30,6 +30,7 @@ function App() {
             <Route path="/forget" element={<ForgetPasswordPage />} />
             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
             <Route element={<ProtectedRoute />}>
+              <Route path="/invite/:token" element={<AcceptInvitationPage />} />
               <Route element={<WorkspaceLayout />}>
                 <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
                 <Route path="/projects" element={<ManagerRoute><Projects /></ManagerRoute>} />
@@ -37,7 +38,6 @@ function App() {
                 <Route path="/members" element={<ManagerRoute><Members /></ManagerRoute>} />
                 <Route path="/activity" element={<ManagerRoute><Activity /></ManagerRoute>} />
                 <Route path="/organizations/new" element={<ManagerRoute><AddOrganization /></ManagerRoute>} />
-                <Route path="/invite/:token" element={<AcceptInvitationPage />} />
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Route>
             </Route>

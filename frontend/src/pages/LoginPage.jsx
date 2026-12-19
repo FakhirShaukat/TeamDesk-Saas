@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { useAuth } from '../context/AuthContext'
 import LogoBar from '../components/LogoBar'
 
 const LoginPage = () => {
     const navigate = useNavigate()
+    const location = useLocation()
     const { login, googleLogin, isLoading, error, isAuthenticated } = useAuth()
+    const from = location.state?.from
+    const destination = from
+        ? `${from.pathname || ''}${from.search || ''}${from.hash || ''}`
+        : '/dashboard'
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -15,9 +20,9 @@ const LoginPage = () => {
     // Redirect to dashboard if already logged in
     useEffect(() => {
         if (isAuthenticated) {
-            navigate('/dashboard')
+            navigate(destination || '/dashboard', { replace: true })
         }
-    }, [isAuthenticated, navigate])
+    }, [isAuthenticated, navigate, destination])
 
     const handleLogin = async (e) => {
         e.preventDefault()
@@ -104,9 +109,9 @@ const LoginPage = () => {
                             <p className='text-gray-600'>
                                 <input type="checkbox" disabled={isLoading} /> Remember me
                             </p>
-                            <a href="/forget" className='text-blue-600 underline font-inter'>
+                            <Link to="/forget" className='text-blue-600 underline font-inter'>
                                 Forgot Password?
-                            </a>
+                            </Link>
                         </div>
                         <div className='login-btn text-center mt-8 '>
                             <button
@@ -121,9 +126,9 @@ const LoginPage = () => {
 
                     <div className='pt-4 text-xs font-inter'>
                         <p className='text-center text-gray-400'>
-                            Not registered yet? <a href="/signup" className='text-blue-600 underline font-inter'>
+                            Not registered yet? <Link to="/signup" state={location.state} className='text-blue-600 underline font-inter'>
                                 Create an account
-                            </a>
+                            </Link>
                         </p>
                     </div>
                 </div>

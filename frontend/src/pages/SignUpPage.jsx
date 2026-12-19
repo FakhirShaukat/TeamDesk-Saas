@@ -1,12 +1,17 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { useAuth } from '../context/AuthContext'
 import LogoBar from '../components/LogoBar'
 
 const SignUpPage = () => {
     const navigate = useNavigate()
+    const location = useLocation()
     const { signup, googleLogin, isLoading, error, isAuthenticated } = useAuth()
+    const from = location.state?.from
+    const destination = from
+        ? `${from.pathname || ''}${from.search || ''}${from.hash || ''}`
+        : '/dashboard'
 
     const [formData, setFormData] = useState({
         name: '',
@@ -18,9 +23,9 @@ const SignUpPage = () => {
     // Redirect to dashboard if already logged in
     useEffect(() => {
         if (isAuthenticated) {
-            navigate('/dashboard')
+            navigate(destination || '/dashboard', { replace: true })
         }
-    }, [isAuthenticated, navigate])
+    }, [isAuthenticated, navigate, destination])
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -157,9 +162,9 @@ const SignUpPage = () => {
 
                     <div className='pt-4 text-xs'>
                         <p className='text-center text-gray-400 font-inter'>
-                            Already have an account? <a href="/" className='text-blue-600 underline font-inter'>
+                            Already have an account? <Link to="/" state={location.state} className='text-blue-600 underline font-inter'>
                                 Login
-                            </a>
+                            </Link>
                         </p>
                     </div>
                 </div>

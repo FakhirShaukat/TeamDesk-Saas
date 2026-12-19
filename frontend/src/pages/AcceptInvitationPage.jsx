@@ -17,8 +17,9 @@ const AcceptInvitationPage = () => {
       const response = await workspaceService.acceptInvitation(token)
       await refreshOrganizations()
       const organization = response.data?.organization
-      selectOrganization(typeof organization === 'object' ? organization?._id : organization)
-      navigate('/dashboard')
+      const organizationId = typeof organization === 'object' ? organization?._id : organization
+      if (organizationId) selectOrganization(organizationId)
+      navigate('/tasks')
     } catch (requestError) {
       setError(requestError.response?.data?.message || requestError.message || 'Could not accept this invitation.')
     } finally {
