@@ -18,7 +18,7 @@ const app = express();
 // CORS Configuration
 const allowedOrigins = [
   process.env.CLIENT_URL,
-  "https://team-desk-saas-fbnd.vercel.app",
+  "https://teamdeskapp.vercel.app",
   "http://localhost:5173",
   "http://localhost:3000",
 ].filter(Boolean);
