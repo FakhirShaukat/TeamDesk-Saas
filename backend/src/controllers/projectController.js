@@ -1,9 +1,16 @@
-import { createProjectSchema } from "../validators/projectValidator.js";
-import { createProject } from "../services/projectService.js";
-import { getOrganizationProjects } from "../services/projectService.js"
-import { updateProjectSchema } from "../validators/projectValidator.js"
-import { updateProject } from "../services/projectService.js"
-import { deleteProject } from "../services/projectService.js";
+import {
+    createProject,
+    getOrganizationProjects,
+    getOrganizationProjectRoster,
+    updateProject,
+    updateProjectMembers,
+    deleteProject
+} from "../services/projectService.js";
+import {
+    createProjectSchema,
+    updateProjectSchema,
+    updateProjectMembersSchema
+} from "../validators/projectValidator.js";
 
 
 
@@ -103,6 +110,41 @@ export const getProjectsController = async (
 
     }
 
+};
+
+export const getProjectRosterController = async (req, res) => {
+    try {
+        const projects = await getOrganizationProjectRoster(req.params.orgId);
+        res.status(200).json({
+            success: true,
+            data: projects
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+export const updateProjectMembersController = async (req, res) => {
+    try {
+        const { memberIds } = updateProjectMembersSchema.parse(req.body);
+        const project = await updateProjectMembers({
+            projectId: req.project._id,
+            memberIds
+        });
+        res.status(200).json({
+            success: true,
+            message: "Project members updated successfully",
+            data: project
+        });
+    } catch (error) {
+        res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
 };
 
 export const updateProjectController = async (

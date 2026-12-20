@@ -2,6 +2,8 @@ import express from "express";
 import {
     createProjectController,
     getProjectsController,
+    getProjectRosterController,
+    updateProjectMembersController,
     updateProjectController,
     deleteProjectController } from "../controllers/projectController.js";
 import protect from "../middleware/authMiddleware.js";
@@ -33,6 +35,21 @@ router.get(
         "admin"
     ),
     getProjectsController
+);
+
+router.get(
+    "/orgs/:orgId/projects/roster",
+    protect,
+    checkOrgMembership,
+    authorizeRoles("owner", "admin"),
+    getProjectRosterController
+);
+
+router.patch(
+    "/projects/:projectId/members",
+    protect,
+    checkProjectPermission("owner", "admin"),
+    updateProjectMembersController
 );
 
 router.patch(
