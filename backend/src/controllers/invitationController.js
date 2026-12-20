@@ -5,12 +5,11 @@ import { acceptInvitation } from "../services/invitationService.js";
 
 export const inviteMember = async (req, res) => {
     try {
-        const { email, role } = req.body;
+        const { role } = req.body;
 
         const invitation = await createInvitation({
             organizationId: req.params.orgId,
             invitedBy: req.user._id,
-            email,
             role,
         });
 

@@ -7,7 +7,6 @@ import { createActivity } from "./activityService.js";
 export const createInvitation = async ({
     organizationId,
     invitedBy,
-    email,
     role
 }) => {
 
@@ -22,8 +21,6 @@ export const createInvitation = async ({
         organization: organizationId,
 
         invitedBy,
-
-        email,
 
         role,
 
@@ -63,7 +60,10 @@ export const acceptInvitation = async ({
     }
 
 
-    if (invitation.status !== "pending") {
+    if (
+        invitation.status === "expired" ||
+        (invitation.email && invitation.status !== "pending")
+    ) {
 
         throw new Error(
             "Invitation already used"
@@ -81,7 +81,7 @@ export const acceptInvitation = async ({
     }
 
 
-    if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    if (invitation.email && invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
 
         throw new Error(
             "This invitation is not for your account"
@@ -128,9 +128,10 @@ export const acceptInvitation = async ({
 
 
 
-    invitation.status = "accepted";
-
-    await invitation.save();
+    if (invitation.email) {
+        invitation.status = "accepted";
+        await invitation.save();
+    }
     
     await createActivity({
 
