@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useWorkspace } from '../hooks/useWorkspace'
 import workspaceService from '../services/workspaceService'
 
 const Members = () => {
   const { activeOrganization, activeOrganizationId, activeMembership } = useWorkspace()
+  const [projectRoster, setProjectRoster] = useState([])
+  const [organizationMembers, setOrganizationMembers] = useState([])
+  const [selectedProjectMembers, setSelectedProjectMembers] = useState({})
+  const [isLoadingProjects, setIsLoadingProjects] = useState(true)
+  const [savingProjectId, setSavingProjectId] = useState('')
   const [role, setRole] = useState('member')
   const [inviteLink, setInviteLink] = useState('')
   const [isCreatingInvite, setIsCreatingInvite] = useState(false)
@@ -11,6 +16,33 @@ const Members = () => {
   const [notice, setNotice] = useState('')
   const isOwner = activeMembership?.role === 'owner'
   const canManage = isOwner || activeMembership?.role === 'admin'
+
+  useEffect(() => {
+    if (!canManage || !activeOrganizationId) return
+    let active = true
+    Promise.all([
+      workspaceService.getProjectRoster(activeOrganizationId),
+      workspaceService.getMembers(activeOrganizationId),
+    ])
+      .then(([projectResponse, memberResponse]) => {
+        if (!active) return
+        const projects = projectResponse.data || []
+        setProjectRoster(projects)
+        setOrganizationMembers(memberResponse.data || [])
+        setSelectedProjectMembers(Object.fromEntries(
+          projects.map((project) => [
+            project._id,
+            project.members.filter((member) => member.isEnrolled).map((member) => member.user._id),
+          ])
+        ))
+        setError('')
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || requestError.message || 'Could not load project members.')
+      })
+      .finally(() => { if (active) setIsLoadingProjects(false) })
+    return () => { active = false }
+  }, [activeOrganizationId, canManage])
 
   const invite = async () => {
     setError('')
@@ -34,6 +66,32 @@ const Members = () => {
       setNotice('Invitation link copied.')
     } catch (copyError) {
       setError(copyError.message || 'Could not copy the invitation link.')
+    }
+  }
+
+  const toggleProjectMember = (projectId, userId) => {
+    setSelectedProjectMembers((current) => {
+      const selected = current[projectId] || []
+      const next = selected.includes(userId)
+        ? selected.filter((id) => id !== userId)
+        : [...selected, userId]
+      return { ...current, [projectId]: next }
+    })
+  }
+
+  const saveProjectMembers = async (projectId) => {
+    setError('')
+    setNotice('')
+    setSavingProjectId(projectId)
+    try {
+      await workspaceService.updateProjectMembers(projectId, selectedProjectMembers[projectId] || [])
+      const response = await workspaceService.getProjectRoster(activeOrganizationId)
+      setProjectRoster(response.data || [])
+      setNotice('Project members updated.')
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || requestError.message || 'Could not update project members.')
+    } finally {
+      setSavingProjectId('')
     }
   }
 
@@ -104,6 +162,90 @@ const Members = () => {
               </button>
             </div>
           )}
+        </section>
+      )}
+
+      {canManage && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-[#19191E]">Project members</h2>
+            <p className="mt-1 text-xs text-[#7186A8]">
+              Enroll organization members in projects. Task assignees are also included in each project roster.
+            </p>
+          </div>
+          {isLoadingProjects ? (
+            <div className="rounded-lg border border-[#E2E6EE] bg-white px-5 py-6 text-sm text-[#7186A8]">Loading projects…</div>
+          ) : projectRoster.length === 0 ? (
+            <div className="rounded-lg border border-[#E2E6EE] bg-white px-5 py-6 text-sm text-[#7186A8]">Create a project to manage its members.</div>
+          ) : projectRoster.map((project) => (
+            <article key={project._id} className="rounded-lg border border-[#E2E6EE] bg-white p-5">
+              <div className="border-b border-[#ECEFF4] pb-3">
+                <h3 className="text-sm font-semibold text-[#19191E]">{project.name}</h3>
+                {project.description && <p className="mt-1 text-xs text-[#7186A8]">{project.description}</p>}
+              </div>
+
+              <div className="py-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-[#7186A8]">Project roster</h4>
+                {project.members.length === 0 ? (
+                  <p className="mt-2 text-sm text-[#9096A6]">No members enrolled or assigned to tasks yet.</p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-[#ECEFF4]">
+                    {project.members.map((member) => (
+                      <li key={member.user._id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-[#19191E]">{member.user.name}</p>
+                          <p className="text-xs text-[#9096A6]">{member.user.email}</p>
+                          {member.invitedBy && (
+                            <p className="mt-1 text-xs text-[#7186A8]">Invited by {member.invitedBy.name}</p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <span className="rounded border border-[#E2E6EE] bg-[#F5F7FA] px-2 py-1 text-[11px] capitalize text-[#525B6D]">{member.role}</span>
+                          {member.isEnrolled && <span className="rounded border border-[#C3D3B2] bg-[#F2F6EC] px-2 py-1 text-[11px] text-[#707439]">Enrolled</span>}
+                          {member.hasAssignedTasks && <span className="rounded border border-[#1122C6]/20 bg-[#1122C6]/5 px-2 py-1 text-[11px] text-[#1122C6]">Task assignee</span>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="border-t border-[#ECEFF4] pt-4">
+                <h4 className="text-xs font-semibold uppercase tracking-wide text-[#7186A8]">Enroll organization members</h4>
+                {organizationMembers.length === 0 ? (
+                  <p className="mt-2 text-sm text-[#9096A6]">There are no organization members to enroll.</p>
+                ) : (
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {organizationMembers.map((membership) => {
+                      const userId = membership.user?._id
+                      if (!userId) return null
+                      const checked = (selectedProjectMembers[project._id] || []).includes(userId)
+                      return (
+                        <label key={userId} className="flex cursor-pointer items-center gap-2 rounded-md border border-[#ECEFF4] px-3 py-2 text-sm text-[#525B6D] hover:bg-[#F8F9FB]">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProjectMember(project._id, userId)}
+                            className="h-4 w-4 accent-[#1122C6]"
+                          />
+                          <span>{membership.user.name || membership.user.email}</span>
+                          <span className="ml-auto text-[11px] capitalize text-[#9096A6]">{membership.role}</span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  disabled={savingProjectId === project._id}
+                  onClick={() => saveProjectMembers(project._id)}
+                  className="mt-3 rounded-md border border-[#E2E6EE] bg-white px-4 py-2 text-xs font-medium text-[#19191E] transition-colors hover:bg-[#F5F7FA] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {savingProjectId === project._id ? 'Saving…' : 'Save project members'}
+                </button>
+              </div>
+            </article>
+          ))}
         </section>
       )}
 

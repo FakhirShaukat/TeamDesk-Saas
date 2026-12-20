@@ -7,7 +7,9 @@ const workspaceService = {
   createOrganization: async (name) => dataFrom(await apiClient.post('/orgs', { name })),
 
   getProjects: async (orgId) => dataFrom(await apiClient.get(`/orgs/${orgId}/projects`)),
+  getProjectRoster: async (orgId) => dataFrom(await apiClient.get(`/orgs/${orgId}/projects/roster`)),
   createProject: async (orgId, project) => dataFrom(await apiClient.post(`/orgs/${orgId}/projects`, project)),
+  updateProjectMembers: async (projectId, memberIds) => dataFrom(await apiClient.patch(`/projects/${projectId}/members`, { memberIds })),
   updateProject: async (projectId, updates) => dataFrom(await apiClient.patch(`/projects/${projectId}`, updates)),
   deleteProject: async (projectId) => dataFrom(await apiClient.delete(`/projects/${projectId}`)),
 
