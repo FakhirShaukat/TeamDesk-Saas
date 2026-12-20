@@ -1,71 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useWorkspace } from '../hooks/useWorkspace'
 import workspaceService from '../services/workspaceService'
 
 const Members = () => {
   const { activeOrganization, activeOrganizationId, activeMembership } = useWorkspace()
-  const [members, setMembers] = useState([])
-  const [email, setEmail] = useState('')
   const [role, setRole] = useState('member')
   const [inviteLink, setInviteLink] = useState('')
-  const [isLoading, setIsLoading] = useState(true)
+  const [isCreatingInvite, setIsCreatingInvite] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const isOwner = activeMembership?.role === 'owner'
   const canManage = isOwner || activeMembership?.role === 'admin'
 
-  useEffect(() => {
-    if (!canManage || !activeOrganizationId) return
-    let active = true
-    workspaceService.getMembers(activeOrganizationId)
-      .then((response) => {
-        if (!active) return
-        setMembers(response.data || [])
-        setError('')
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.response?.data?.message || requestError.message || 'Could not load team members.')
-      })
-      .finally(() => { if (active) setIsLoading(false) })
-    return () => { active = false }
-  }, [activeOrganizationId, canManage])
-
-  const invite = async (event) => {
-    event.preventDefault()
+  const invite = async () => {
     setError('')
     setNotice('')
     setInviteLink('')
+    setIsCreatingInvite(true)
     try {
-      const response = await workspaceService.inviteMember(activeOrganizationId, { email: email.trim(), role })
+      const response = await workspaceService.inviteMember(activeOrganizationId, { role })
       setInviteLink(response.data?.inviteLink || '')
-      setEmail('')
-      setNotice('Invitation created. Copy and share the invitation link.')
+      setNotice(`Shared invite link created. Anyone with the link can join as a ${role} within 7 days.`)
     } catch (requestError) {
       setError(requestError.response?.data?.message || requestError.message || 'Could not create invitation.')
-    }
-  }
-
-  const changeRole = async (member, nextRole) => {
-    const userId = member.user?._id || member.user?.id
-    setError('')
-    try {
-      const response = await workspaceService.updateMemberRole(activeOrganizationId, userId, nextRole)
-      setMembers((current) => current.map((item) => item._id === member._id ? { ...item, role: response.data?.role || nextRole } : item))
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || requestError.message || 'Could not update member role.')
-    }
-  }
-
-  const removeMember = async (member) => {
-    const userId = member.user?._id || member.user?.id
-    if (!window.confirm(`Remove ${member.user?.name || member.user?.email} from this organization?`)) return
-    setError('')
-    try {
-      await workspaceService.removeMember(activeOrganizationId, userId)
-      setMembers((current) => current.filter((item) => item._id !== member._id))
-      setNotice('Member removed.')
-    } catch (requestError) {
-      setError(requestError.response?.data?.message || requestError.message || 'Could not remove member.')
+    } finally {
+      setIsCreatingInvite(false)
     }
   }
 
@@ -104,18 +63,12 @@ const Members = () => {
       )}
 
       {canManage && (
-        <form onSubmit={invite} className="rounded-lg border border-[#E2E6EE] bg-white p-5">
-          <h2 className="mb-3 text-sm font-semibold text-[#19191E]">Invite someone</h2>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              aria-label="Invitee email"
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="name@example.com"
-              className="min-w-0 flex-1 rounded-md border border-[#E2E6EE] bg-white px-3 py-2 text-sm text-[#19191E] placeholder:text-[#9096A6] transition-colors focus:border-[#1122C6] focus:outline-none focus:ring-2 focus:ring-[#1122C6]/15"
-            />
+        <section className="rounded-lg border border-[#E2E6EE] bg-white p-5">
+          <h2 className="text-sm font-semibold text-[#19191E]">Create a shared invite link</h2>
+          <p className="mt-1 text-xs leading-5 text-[#7186A8]">
+            Share one link with your team. Anyone who signs in can join with the selected role; the link expires after 7 days.
+          </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <select
               aria-label="Invitation role"
               value={role}
@@ -125,8 +78,13 @@ const Members = () => {
               <option value="member">Member</option>
               <option value="admin">Admin</option>
             </select>
-            <button className="rounded-md bg-[#19191E] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800">
-              Create invite
+            <button
+              type="button"
+              onClick={invite}
+              disabled={isCreatingInvite}
+              className="rounded-md bg-[#19191E] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isCreatingInvite ? 'Creating link…' : 'Create invite link'}
             </button>
           </div>
           {inviteLink && (
@@ -146,7 +104,7 @@ const Members = () => {
               </button>
             </div>
           )}
-        </form>
+        </section>
       )}
 
       {!canManage && (
