@@ -9,6 +9,7 @@ const Members = () => {
   const [selectedProjectMembers, setSelectedProjectMembers] = useState({})
   const [isLoadingProjects, setIsLoadingProjects] = useState(true)
   const [savingProjectId, setSavingProjectId] = useState('')
+  const [removingUserId, setRemovingUserId] = useState('')
   const [role, setRole] = useState('member')
   const [inviteLink, setInviteLink] = useState('')
   const [isCreatingInvite, setIsCreatingInvite] = useState(false)
@@ -95,6 +96,36 @@ const Members = () => {
     }
   }
 
+  const removeMember = async (membership) => {
+    const userId = membership.user?._id
+    if (!userId) return
+    const memberName = membership.user.name || membership.user.email
+    if (!window.confirm(`Remove ${memberName} from ${activeOrganization.name}? They will lose access to this organization.`)) return
+
+    setError('')
+    setNotice('')
+    setRemovingUserId(userId)
+    try {
+      await workspaceService.removeMember(activeOrganizationId, userId)
+      setOrganizationMembers((current) => current.filter((member) => member.user?._id !== userId))
+      setSelectedProjectMembers((current) => Object.fromEntries(
+        Object.entries(current).map(([projectId, memberIds]) => [
+          projectId,
+          memberIds.filter((id) => id !== userId),
+        ])
+      ))
+      setProjectRoster((current) => current.map((project) => ({
+        ...project,
+        members: project.members.filter((member) => member.user._id !== userId),
+      })))
+      setNotice(`${memberName} was removed from the organization.`)
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || requestError.message || 'Could not remove the member.')
+    } finally {
+      setRemovingUserId('')
+    }
+  }
+
   if (!activeOrganization) return (
     <div className="rounded-lg border border-[#E2E6EE] bg-white px-6 py-8">
       <p className="text-sm text-[#7186A8]">Choose an organization to manage its members.</p>
@@ -161,6 +192,47 @@ const Members = () => {
                 Copy link
               </button>
             </div>
+          )}
+        </section>
+      )}
+
+      {canManage && (
+        <section className="overflow-hidden rounded-lg border border-[#E2E6EE] bg-white">
+          <div className="border-b border-[#ECEFF4] px-5 py-4">
+            <h2 className="text-sm font-semibold text-[#19191E]">Organization members</h2>
+            <p className="mt-0.5 text-xs text-[#9096A6]">People with access to this organization.</p>
+          </div>
+          {organizationMembers.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-[#9096A6]">There are no organization members yet.</p>
+          ) : (
+            <ul className="divide-y divide-[#ECEFF4] px-5">
+              {organizationMembers.map((membership) => {
+                const userId = membership.user?._id
+                if (!userId) return null
+                const memberName = membership.user.name || membership.user.email
+                return (
+                  <li key={userId} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-[#19191E]">{memberName}</p>
+                      <p className="text-xs text-[#9096A6]">{membership.user.email}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="rounded border border-[#E2E6EE] bg-[#F5F7FA] px-2 py-1 text-[11px] capitalize text-[#525B6D]">{membership.role}</span>
+                      {isOwner && membership.role !== 'owner' && (
+                        <button
+                          type="button"
+                          onClick={() => removeMember(membership)}
+                          disabled={Boolean(removingUserId)}
+                          className="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {removingUserId === userId ? 'Removing…' : 'Remove'}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
           )}
         </section>
       )}
